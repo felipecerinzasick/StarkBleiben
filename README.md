@@ -1,32 +1,32 @@
-# StarkBleiben Dashboard
+# StarkBleiben Übersicht
 
-Static MVP dashboard for a German 60+ prevention platform. It includes:
+Statische erste Version für eine deutsche Präventionsplattform für Menschen ab 60. Enthalten sind:
 
-- Health-path onboarding
-- Certified-course progress
-- Weekly action plan
-- Ask Jan coach messages
-- Certificate center with example downloads
-- Progress and independence metrics
-- Short-video library
+- Gesundheitspfad mit kurzer Einstufung
+- Fortschritt für zertifizierbare Präventionskurse
+- Wochenplan mit kleinen Aktionen
+- Nachrichtenfunktion „Jan fragen“
+- Bescheinigungsbereich mit Beispieldokumenten
+- Fortschrittswerte für Sicherheit und Selbstständigkeit
+- Videobibliothek
 
-## Local Preview
+## Lokale Vorschau
 
-Open `index.html` directly in a browser, or serve the folder:
+`index.html` direkt im Browser öffnen oder den Ordner lokal bereitstellen:
 
 ```sh
 python3 -m http.server 4173
 ```
 
-Then visit `http://localhost:4173`.
+Danach `http://localhost:4173` öffnen.
 
-## Render Deployment
+## Bereitstellung auf Render
 
-This repo is ready for Render as a Static Site.
+Dieses Repository ist für Render als statische Webseite vorbereitet.
 
-1. Push this folder to a GitHub/GitLab repository.
-2. Create a new Render Static Site from that repository.
-3. Use `./` as the publish directory.
-4. Use `true` as the build command, or leave it empty in the Render dashboard.
+1. Diesen Ordner in ein GitHub- oder GitLab-Repository pushen.
+2. In Render eine neue statische Webseite aus diesem Repository erstellen.
+3. `./` als Veröffentlichungsordner verwenden.
+4. `true` als Build-Befehl verwenden oder das Feld in Render leer lassen.
 
-The included `render.yaml` can also be used as a blueprint.
+Die enthaltene `render.yaml` kann auch als Vorlage genutzt werden.
