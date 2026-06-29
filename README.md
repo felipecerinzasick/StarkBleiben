@@ -10,6 +10,12 @@ Statische erste Version für eine deutsche Präventionsplattform für Menschen a
 - Fortschrittswerte für Sicherheit und Selbstständigkeit
 - Videobibliothek
 
+## Bildwelt
+
+Die Startansicht nutzt eine eigene SVG-Illustration im Repository (`assets/movement-path.svg`).
+Damit bleibt die erste Version unabhängig von externen Bildlizenzen. Das Foto von Jan bleibt nur
+klein im Bereich „Jan fragen“ sichtbar.
+
 ## Lokale Vorschau
 
 `index.html` direkt im Browser öffnen oder den Ordner lokal bereitstellen:

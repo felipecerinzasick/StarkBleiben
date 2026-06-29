@@ -177,10 +177,12 @@ function renderDashboard() {
           <div class="metric-row">
             <div class="metric"><strong>3</strong><p class="metric-label">aktive Kurse</p></div>
             <div class="metric"><strong>5</strong><p class="metric-label">Wochenaktionen</p></div>
-            <div class="metric"><strong>1</strong><p class="metric-label">Antwort von Jan</p></div>
+            <div class="metric"><strong>1</strong><p class="metric-label">Antwort vom Kursteam</p></div>
           </div>
         </div>
-        <img src="assets/jan-vosseler.jpg" alt="Jan Vosseler" />
+        <div class="hero-visual" aria-hidden="true">
+          <img src="assets/movement-path.svg" alt="" />
+        </div>
       </section>
 
       <section class="panel">

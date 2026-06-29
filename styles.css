@@ -137,8 +137,8 @@ button {
 
 .coach-panel {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 12px;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
   margin-top: auto;
   padding: 12px;
   border: 1px solid var(--line);
@@ -147,8 +147,8 @@ button {
 }
 
 .coach-panel img {
-  width: 64px;
-  height: 64px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   object-fit: cover;
 }
@@ -344,17 +344,26 @@ h3 {
 
 .hero-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 250px);
   gap: 18px;
   align-items: center;
   border-left: 6px solid var(--green);
 }
 
-.hero-panel img {
+.hero-visual {
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  border: 1px solid #d8e5dc;
+  border-radius: 8px;
+  background: #f3f7f3;
+}
+
+.hero-visual img {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .lead {
@@ -651,7 +660,11 @@ textarea {
     padding: 8px;
   }
 
-  .hero-panel img {
+  .hero-visual {
+    min-height: 190px;
+  }
+
+  .hero-visual img {
     max-width: 220px;
   }
 
