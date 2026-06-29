@@ -1,0 +1,516 @@
+const navItems = [
+  { id: "dashboard", label: "Dashboard", icon: "D", title: "Dashboard" },
+  { id: "path", label: "Health Path", icon: "P", title: "My Health Path" },
+  { id: "courses", label: "Kurse", icon: "K", title: "My Certified Courses" },
+  { id: "week", label: "Wochenplan", icon: "W", title: "My Weekly Plan" },
+  { id: "coach", label: "Ask Jan", icon: "J", title: "Ask Jan" },
+  { id: "certificates", label: "Zertifikate", icon: "Z", title: "Certificate Center" },
+  { id: "progress", label: "Fortschritt", icon: "S", title: "Progress & Independence" },
+  { id: "library", label: "Bibliothek", icon: "B", title: "Library" },
+];
+
+const weeklyPlan = [
+  { id: "strength-a", title: "Kraft: Beine und Aufstehen", meta: "25 Minuten", done: true },
+  { id: "balance", title: "Balance: sicher stehen", meta: "14 Minuten", done: true },
+  { id: "mobility", title: "Beweglichkeit: Huefte und Ruecken", meta: "18 Minuten", done: false },
+  { id: "education", title: "Lektion: Kraft und Selbststaendigkeit", meta: "12 Minuten", done: false },
+  { id: "strength-b", title: "Kraft: Tragen und Treppen", meta: "22 Minuten", done: false },
+];
+
+const courseUnits = [
+  "Altern, Kraft und Unabhaengigkeit verstehen",
+  "Sichere Bewegungsgrundlagen",
+  "Beine, Standfestigkeit und Aufstehen",
+  "Balance und Gangstabilitaet",
+  "Ruecken, Huefte und Haltung",
+  "Tragen, Heben und Treppen",
+  "Mobilitaet und Faszien",
+  "Persoenlicher Weiterfuehrungsplan",
+].map((title, index) => ({
+  id: `unit-${index + 1}`,
+  title,
+  meta: `Einheit ${index + 1} · 60 Minuten`,
+  done: index < 3,
+}));
+
+const courses = [
+  {
+    title: "Stark und sicher im Alltag 60+",
+    field: "Bewegungsgewohnheiten",
+    status: "Flagship",
+    color: "",
+    progress: 38,
+    copy: "8 Wochen, 8 Einheiten, Kraft, Balance, Mobilitaet und Fallpraevention fuer zuhause.",
+  },
+  {
+    title: "Ruecken, Nacken und Beweglichkeit 60+",
+    field: "Beweglichkeit",
+    status: "Naechster Kurs",
+    color: "blue",
+    progress: 0,
+    copy: "Ruhige Routinen fuer Nacken, Ruecken, Hueften, Haltung und alltagstaugliche Entlastung.",
+  },
+  {
+    title: "Stress, Schlaf und Ressourcen im Alter",
+    field: "Salutogenese",
+    status: "Konzept",
+    color: "amber",
+    progress: 0,
+    copy: "Atmung, Schlaf, Routinen, soziale Verbindung und persoenliche Ressourcen staerken.",
+  },
+];
+
+const certificates = [
+  { title: "Teilnahmebescheinigung", meta: "Stark und sicher im Alltag 60+", ready: true },
+  { title: "Rechnung / Zahlungsnachweis", meta: "Kursgebuehr 169 EUR", ready: true },
+  { title: "Kursdaten und Zertifizierungsreferenz", meta: "§20 SGB V, sobald zertifiziert", ready: false },
+  { title: "Einreichhinweise Krankenkasse", meta: "Schritt-fuer-Schritt Dokument", ready: true },
+];
+
+const library = [
+  { title: "Nacken ruhig mobilisieren", category: "Nacken", time: "9 Min", tone: "blue" },
+  { title: "Starker Stand am Stuhl", category: "Kraft", time: "16 Min", tone: "" },
+  { title: "Balance im Flur", category: "Balance", time: "12 Min", tone: "amber" },
+  { title: "Ruecken entlasten im Alltag", category: "Ruecken", time: "11 Min", tone: "rose" },
+  { title: "Protein und Kraft im Alter", category: "Ernaehrung", time: "8 Min", tone: "blue" },
+  { title: "Atmung vor dem Schlafen", category: "Schlaf", time: "7 Min", tone: "amber" },
+];
+
+const messages = [
+  {
+    author: "Jan",
+    text: "Guter Start. Achte diese Woche besonders darauf, beim Aufstehen beide Fuesse stabil unter den Knien zu haben.",
+  },
+  {
+    author: "Sie",
+    text: "Die Balance-Uebung klappt besser, wenn ich mich am Tisch orientiere.",
+  },
+];
+
+const state = {
+  view: "dashboard",
+  pathResult: "Stark und sicher im Alltag 60+ · Start mit Kraft und Balance, 3 kurze Routinen pro Woche.",
+};
+
+const nav = document.querySelector("#main-nav");
+const root = document.querySelector("#view-root");
+const title = document.querySelector("#view-title");
+const toast = document.querySelector("#toast");
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("visible");
+  window.setTimeout(() => toast.classList.remove("visible"), 2200);
+}
+
+function progressPercent(items) {
+  return Math.round((items.filter((item) => item.done).length / items.length) * 100);
+}
+
+function updateStats() {
+  document.querySelector("#weekly-score").textContent = `${progressPercent(weeklyPlan)}%`;
+  document.querySelector("#course-score").textContent = `${courseUnits.filter((unit) => unit.done).length}/8`;
+  document.querySelector("#independence-score").textContent = String(
+    60 + Math.round(progressPercent(weeklyPlan) * 0.2) + courseUnits.filter((unit) => unit.done).length,
+  );
+}
+
+function renderNav() {
+  nav.innerHTML = navItems
+    .map(
+      (item) => `
+        <button class="nav-item" type="button" data-view="${item.id}" aria-current="${state.view === item.id ? "page" : "false"}">
+          <span class="nav-icon" aria-hidden="true">${item.icon}</span>
+          <span>${item.label}</span>
+        </button>
+      `,
+    )
+    .join("");
+}
+
+function weeklyItemTemplate(item) {
+  return `
+    <label class="weekly-item">
+      <input type="checkbox" data-weekly="${item.id}" ${item.done ? "checked" : ""} />
+      <span>
+        <span class="item-title">${item.title}</span>
+        <span class="item-meta">${item.meta}</span>
+      </span>
+      <span class="pill">${item.done ? "Erledigt" : "Offen"}</span>
+    </label>
+  `;
+}
+
+function unitTemplate(unit) {
+  return `
+    <label class="unit-row">
+      <input type="checkbox" data-unit="${unit.id}" ${unit.done ? "checked" : ""} />
+      <span>
+        <span class="item-title">${unit.title}</span>
+        <span class="item-meta">${unit.meta}</span>
+      </span>
+      <span class="pill ${unit.done ? "" : "blue"}">${unit.done ? "Bestaetigt" : "Starten"}</span>
+    </label>
+  `;
+}
+
+function renderDashboard() {
+  root.innerHTML = `
+    <div class="dashboard-grid">
+      <section class="panel hero-panel">
+        <div>
+          <p class="card-kicker">Heute</p>
+          <h2>Stark bleiben. Sicher bewegen. Selbstaendig leben.</h2>
+          <p class="lead">
+            Ihr Startpfad kombiniert Kraft, Balance und Beweglichkeit mit persoenlicher Begleitung.
+            Zertifizierte Kurse koennen mit Teilnahmebescheinigung fuer die Krankenkasse dokumentiert werden.
+          </p>
+          <div class="metric-row">
+            <div class="metric"><strong>3</strong><p class="metric-label">aktive Kurse</p></div>
+            <div class="metric"><strong>5</strong><p class="metric-label">Wochenaktionen</p></div>
+            <div class="metric"><strong>1</strong><p class="metric-label">Coach-Antwort</p></div>
+          </div>
+        </div>
+        <img src="assets/jan-vosseler.jpg" alt="Jan Vosseler" />
+      </section>
+
+      <section class="panel">
+        <h2>Diese Woche</h2>
+        <div class="progress-bar" style="--progress: ${progressPercent(weeklyPlan)}%"><span></span></div>
+        <div class="unit-list">${weeklyPlan.slice(0, 3).map(weeklyItemTemplate).join("")}</div>
+      </section>
+    </div>
+  `;
+}
+
+function renderPath() {
+  root.innerHTML = `
+    <div class="two-column">
+      <section class="panel">
+        <h2>My Health Path</h2>
+        <form id="path-form" class="form-grid">
+          <label>Alter
+            <input name="age" type="number" min="55" max="100" value="67" />
+          </label>
+          <label>Mobilitaet
+            <select name="mobility">
+              <option>Ich bewege mich regelmaessig</option>
+              <option selected>Ich moechte wieder sicherer werden</option>
+              <option>Ich brauche sehr sanfte Einstiege</option>
+            </select>
+          </label>
+          <label>Schwerpunkt
+            <select name="goal">
+              <option selected>Sicherer aufstehen und gehen</option>
+              <option>Ruecken und Nacken entlasten</option>
+              <option>Stress und Schlaf stabilisieren</option>
+              <option>Kraft und Ernaehrung verbessern</option>
+            </select>
+          </label>
+          <label>Ausrüstung
+            <select name="equipment">
+              <option selected>Stuhl und Matte</option>
+              <option>Theraband</option>
+              <option>Keine Ausruestung</option>
+            </select>
+          </label>
+          <label class="full-width">Medizinische Hinweise
+            <textarea name="redflags">Keine akuten Beschwerden. Knie manchmal unsicher bei Treppen.</textarea>
+          </label>
+          <button class="primary-action" type="submit">Pfad aktualisieren</button>
+        </form>
+        <div class="result-box" id="path-result">
+          <strong>Empfohlener Startpfad</strong>
+          ${state.pathResult}
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Drei Saeulen</h2>
+        <div class="unit-list">
+          <article class="metric"><strong>Verstehen</strong><p class="metric-label">Warum Kraft, Schlaf, Balance und Essen zaehlen.</p></article>
+          <article class="metric"><strong>Handhaben</strong><p class="metric-label">Routinen, die zuhause realistisch bleiben.</p></article>
+          <article class="metric"><strong>Bedeutsamkeit</strong><p class="metric-label">Selbststaendigkeit, Familie, Reisen und Alltag.</p></article>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderCourses() {
+  root.innerHTML = `
+    <section class="course-grid">
+      ${courses
+        .map(
+          (course) => `
+          <article class="card course-card">
+            <header>
+              <div>
+                <p class="card-kicker">${course.field}</p>
+                <h3>${course.title}</h3>
+              </div>
+              <span class="pill ${course.color}">${course.status}</span>
+            </header>
+            <p class="lead">${course.copy}</p>
+            <div class="progress-bar" style="--progress: ${course.progress}%"><span></span></div>
+            <button class="secondary-action" type="button">Kurs anzeigen</button>
+          </article>
+        `,
+        )
+        .join("")}
+    </section>
+
+    <section class="panel" style="margin-top:16px">
+      <h2>Stark und sicher im Alltag 60+</h2>
+      <div class="unit-list">${courseUnits.map(unitTemplate).join("")}</div>
+    </section>
+  `;
+}
+
+function renderWeek() {
+  root.innerHTML = `
+    <section class="two-column">
+      <div class="panel">
+        <h2>My Weekly Plan</h2>
+        <div class="unit-list">${weeklyPlan.map(weeklyItemTemplate).join("")}</div>
+      </div>
+      <aside class="panel">
+        <h2>Wochenrhythmus</h2>
+        <div class="metric-row">
+          <div class="metric"><strong>2x</strong><p class="metric-label">Kraft</p></div>
+          <div class="metric"><strong>1x</strong><p class="metric-label">Balance</p></div>
+          <div class="metric"><strong>1x</strong><p class="metric-label">Mobilitaet</p></div>
+        </div>
+        <p class="lead">Kurze Einheiten, klare Wiederholung, kein Leistungsdruck.</p>
+      </aside>
+    </section>
+  `;
+}
+
+function renderCoach() {
+  root.innerHTML = `
+    <section class="two-column">
+      <div class="panel">
+        <h2>Ask Jan</h2>
+        <div class="message-list" id="message-list">
+          ${messages
+            .map(
+              (message) => `
+                <article class="message-row">
+                  <span class="avatar">${message.author.slice(0, 1)}</span>
+                  <div>
+                    <p class="item-title">${message.author}</p>
+                    <p class="item-meta">${message.text}</p>
+                  </div>
+                </article>
+              `,
+            )
+            .join("")}
+        </div>
+        <form id="coach-form">
+          <label>Nachricht
+            <textarea name="message">Ich moechte meine Treppen-Uebung pruefen lassen.</textarea>
+          </label>
+          <button class="primary-action" type="submit" style="margin-top:10px">Senden</button>
+        </form>
+      </div>
+      <aside class="panel">
+        <h2>Begleitung</h2>
+        <div class="unit-list">
+          <article class="metric"><strong>Live Q&A</strong><p class="metric-label">Jeden Mittwoch, 18:00 Uhr.</p></article>
+          <article class="metric"><strong>1:1 Call</strong><p class="metric-label">Optionaler Monats-Check-in.</p></article>
+          <article class="metric"><strong>Hinweis</strong><p class="metric-label">Guidance und Motivation, keine medizinische Diagnose.</p></article>
+        </div>
+      </aside>
+    </section>
+  `;
+}
+
+function downloadCertificate(title) {
+  const content = [
+    "StarkBleiben",
+    title,
+    "Kurs: Stark und sicher im Alltag 60+",
+    "Hinweis: Erstattung ist abhaengig von Zertifizierung und Krankenkasse.",
+    "Teilnehmerstatus: Beispielansicht MVP",
+  ].join("\n");
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${title.toLowerCase().replaceAll(" ", "-")}.txt`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderCertificates() {
+  root.innerHTML = `
+    <section class="panel">
+      <h2>Certificate Center</h2>
+      <p class="lead">
+        Bei zertifizierten Kursen nach §20 SGB V koennen gesetzliche Krankenkassen die Kosten anteilig
+        oder vollstaendig erstatten. Die genaue Erstattung haengt von der Krankenkasse ab.
+      </p>
+      <div class="certificate-grid">
+        ${certificates
+          .map(
+            (certificate) => `
+              <article class="certificate-row">
+                <span class="nav-icon" aria-hidden="true">${certificate.ready ? "✓" : "…"}</span>
+                <span>
+                  <span class="item-title">${certificate.title}</span>
+                  <span class="item-meta">${certificate.meta}</span>
+                </span>
+                <button class="${certificate.ready ? "secondary-action" : "quiet-action"}" type="button" data-certificate="${certificate.title}" ${
+                  certificate.ready ? "" : "disabled"
+                }>${certificate.ready ? "Download" : "Wartet"}</button>
+              </article>
+            `,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderProgress() {
+  root.innerHTML = `
+    <section class="panel">
+      <h2>Progress & Independence Score</h2>
+      <div class="metric-row">
+        <div class="metric"><strong>78%</strong><p class="metric-label">Sit-to-stand confidence</p></div>
+        <div class="metric"><strong>64%</strong><p class="metric-label">Stairs confidence</p></div>
+        <div class="metric"><strong>${progressPercent(weeklyPlan)}%</strong><p class="metric-label">Weekly consistency</p></div>
+      </div>
+      <div class="unit-list">
+        <article class="unit-row"><span class="nav-icon">1</span><span><span class="item-title">Balance practice completed</span><span class="item-meta">2 Einheiten in den letzten 7 Tagen</span></span><span class="pill">Gut</span></article>
+        <article class="unit-row"><span class="nav-icon">2</span><span><span class="item-title">Mobility routine done</span><span class="item-meta">Naechste Routine offen</span></span><span class="pill amber">Dran bleiben</span></article>
+        <article class="unit-row"><span class="nav-icon">3</span><span><span class="item-title">Kraft im Alltag</span><span class="item-meta">Aufstehen, Tragen, Treppen</span></span><span class="pill blue">Aufbau</span></article>
+      </div>
+    </section>
+  `;
+}
+
+function renderLibrary(filter = "Alle") {
+  const filtered = filter === "Alle" ? library : library.filter((item) => item.category === filter);
+  const categories = ["Alle", ...new Set(library.map((item) => item.category))];
+  root.innerHTML = `
+    <section class="panel">
+      <div class="library-toolbar">
+        <h2>Library</h2>
+        <select id="library-filter" aria-label="Kategorie">
+          ${categories.map((category) => `<option ${category === filter ? "selected" : ""}>${category}</option>`).join("")}
+        </select>
+      </div>
+      <div class="library-grid">
+        ${filtered
+          .map(
+            (item) => `
+              <article class="card library-card">
+                <header>
+                  <div>
+                    <p class="card-kicker">${item.category}</p>
+                    <h3>${item.title}</h3>
+                  </div>
+                  <span class="pill ${item.tone}">${item.time}</span>
+                </header>
+                <div class="progress-bar" style="--progress: 0%"><span></span></div>
+                <button class="secondary-action" type="button">Video starten</button>
+              </article>
+            `,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+const renderers = {
+  dashboard: renderDashboard,
+  path: renderPath,
+  courses: renderCourses,
+  week: renderWeek,
+  coach: renderCoach,
+  certificates: renderCertificates,
+  progress: renderProgress,
+  library: renderLibrary,
+};
+
+function setView(view) {
+  state.view = view;
+  title.textContent = navItems.find((item) => item.id === view)?.title || "Dashboard";
+  renderNav();
+  renderers[view]();
+  updateStats();
+}
+
+document.addEventListener("click", (event) => {
+  const viewButton = event.target.closest("[data-view]");
+  if (viewButton) {
+    setView(viewButton.dataset.view);
+    return;
+  }
+
+  const certificateButton = event.target.closest("[data-certificate]");
+  if (certificateButton) {
+    downloadCertificate(certificateButton.dataset.certificate);
+    showToast("Dokument wurde vorbereitet.");
+  }
+});
+
+document.addEventListener("change", (event) => {
+  const weeklyInput = event.target.closest("[data-weekly]");
+  if (weeklyInput) {
+    const item = weeklyPlan.find((entry) => entry.id === weeklyInput.dataset.weekly);
+    item.done = weeklyInput.checked;
+    setView(state.view);
+    return;
+  }
+
+  const unitInput = event.target.closest("[data-unit]");
+  if (unitInput) {
+    const item = courseUnits.find((entry) => entry.id === unitInput.dataset.unit);
+    item.done = unitInput.checked;
+    setView(state.view);
+    return;
+  }
+
+  if (event.target.id === "library-filter") {
+    renderLibrary(event.target.value);
+  }
+});
+
+document.addEventListener("submit", (event) => {
+  if (event.target.id === "path-form") {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const goal = form.get("goal");
+    const age = form.get("age");
+    state.pathResult = `${goal} · Start mit ${age} Jahren, kurzen Einheiten und Coach-Check-in nach Woche 1.`;
+    document.querySelector("#path-result").innerHTML = `<strong>Empfohlener Startpfad</strong>${escapeHtml(state.pathResult)}`;
+    showToast("Startpfad aktualisiert.");
+  }
+
+  if (event.target.id === "coach-form") {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    messages.push({ author: "Sie", text: escapeHtml(form.get("message")) });
+    setView("coach");
+    showToast("Nachricht gesendet.");
+  }
+});
+
+document.querySelector("#reminder-button").addEventListener("click", () => {
+  showToast("Erinnerung fuer Mittwoch 18:00 Uhr ist aktiv.");
+});
+
+setView("dashboard");

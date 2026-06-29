@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="StarkBleiben dashboard for prevention courses, weekly plans, coaching and certificate management."
+    />
+    <title>StarkBleiben Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Hauptnavigation">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">SB</div>
+          <div>
+            <p class="brand-name">StarkBleiben</p>
+            <p class="brand-subtitle">Salutologic Methode</p>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="main-nav"></nav>
+
+        <section class="coach-panel">
+          <img src="assets/jan-vosseler.jpg" alt="Jan Vosseler" />
+          <div>
+            <p class="coach-kicker">Ask Jan</p>
+            <p class="coach-name">Jan Vosseler</p>
+            <p class="coach-copy">Training, Bewegungstherapie und ruhige Begleitung.</p>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">KraftKompass 60+</p>
+            <h1 id="view-title">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="reminder-button" type="button" aria-label="Erinnerungen">
+              <span aria-hidden="true">!</span>
+            </button>
+            <button class="primary-action" type="button" data-view="courses">Kurs fortsetzen</button>
+          </div>
+        </header>
+
+        <section class="status-strip" aria-label="Aktueller Stand">
+          <article>
+            <span class="status-value" id="weekly-score">0%</span>
+            <span class="status-label">Wochenplan</span>
+          </article>
+          <article>
+            <span class="status-value" id="course-score">0/8</span>
+            <span class="status-label">Einheiten</span>
+          </article>
+          <article>
+            <span class="status-value" id="independence-score">72</span>
+            <span class="status-label">Independence Score</span>
+          </article>
+          <article>
+            <span class="status-value">§20</span>
+            <span class="status-label">Zertifizierbar</span>
+          </article>
+        </section>
+
+        <section id="view-root" class="view-root" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
