@@ -146,11 +146,15 @@ button {
   background: var(--surface);
 }
 
-.coach-panel img {
+.coach-avatar {
+  display: grid;
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  object-fit: cover;
+  place-items: center;
+  color: #fff;
+  background: var(--blue);
+  font-weight: 900;
 }
 
 .coach-kicker,
