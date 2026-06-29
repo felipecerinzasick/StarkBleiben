@@ -9,6 +9,7 @@ Statische erste Version für eine deutsche Präventionsplattform für Menschen a
 - Bescheinigungsbereich mit Beispieldokumenten
 - Fortschrittswerte für Sicherheit und Selbstständigkeit
 - Videobibliothek
+- Kleiner Node.js-Webservice für Demo-Daten, Nachrichten, Fortschritt und Downloads
 
 ## Bildwelt
 
@@ -17,21 +18,22 @@ Damit bleibt die erste Version unabhängig von externen Bildlizenzen und Fotoass
 
 ## Lokale Vorschau
 
-`index.html` direkt im Browser öffnen oder den Ordner lokal bereitstellen:
+Den Webservice lokal starten:
 
 ```sh
-python3 -m http.server 4173
+npm start
 ```
 
-Danach `http://localhost:4173` öffnen.
+Danach `http://localhost:3000` öffnen.
 
 ## Bereitstellung auf Render
 
-Dieses Repository ist für Render als statische Webseite vorbereitet.
+Dieses Repository ist für Render als Node.js-Webservice vorbereitet.
 
 1. Diesen Ordner in ein GitHub- oder GitLab-Repository pushen.
-2. In Render eine neue statische Webseite aus diesem Repository erstellen.
-3. `./` als Veröffentlichungsordner verwenden.
-4. `true` als Build-Befehl verwenden oder das Feld in Render leer lassen.
+2. In Render einen neuen Web Service aus diesem Repository erstellen.
+3. `Node` als Sprache verwenden.
+4. `npm install` als Build-Befehl verwenden.
+5. `npm start` als Start-Befehl verwenden.
 
 Die enthaltene `render.yaml` kann auch als Vorlage genutzt werden.

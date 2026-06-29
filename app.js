@@ -112,6 +112,30 @@ function showToast(message) {
   window.setTimeout(() => toast.classList.remove("visible"), 2200);
 }
 
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Aktion fehlgeschlagen." }));
+    throw new Error(error.error || "Aktion fehlgeschlagen.");
+  }
+  return response.json();
+}
+
+async function loadDemoState() {
+  try {
+    const data = await api("/api/state");
+    weeklyPlan.splice(0, weeklyPlan.length, ...data.weeklyPlan);
+    courseUnits.splice(0, courseUnits.length, ...data.courseUnits);
+    messages.splice(0, messages.length, ...data.messages);
+    state.pathResult = data.pathResult;
+  } catch (error) {
+    showToast("Demo-Daten konnten nicht geladen werden.");
+  }
+}
+
 function progressPercent(items) {
   return Math.round((items.filter((item) => item.done).length / items.length) * 100);
 }
@@ -232,7 +256,7 @@ function renderPath() {
         </form>
         <div class="result-box" id="path-result">
           <strong>Empfohlener Startpfad</strong>
-          ${state.pathResult}
+          ${escapeHtml(state.pathResult)}
         </div>
       </section>
 
@@ -310,8 +334,8 @@ function renderCoach() {
                 <article class="message-row">
                   <span class="avatar">${message.author.slice(0, 1)}</span>
                   <div>
-                    <p class="item-title">${message.author}</p>
-                    <p class="item-meta">${message.text}</p>
+                    <p class="item-title">${escapeHtml(message.author)}</p>
+                    <p class="item-meta">${escapeHtml(message.text)}</p>
                   </div>
                 </article>
               `,
@@ -338,20 +362,7 @@ function renderCoach() {
 }
 
 function downloadCertificate(title) {
-  const content = [
-    "StarkBleiben",
-    title,
-    "Kurs: Stark und sicher im Alltag 60+",
-    "Hinweis: Erstattung ist abhängig von Zertifizierung und Krankenkasse.",
-    "Teilnehmerstatus: Beispielansicht",
-  ].join("\n");
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `${title.toLowerCase().replaceAll(" ", "-")}.txt`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  window.location.href = `/api/certificates/${encodeURIComponent(title)}`;
 }
 
 function renderCertificates() {
@@ -455,7 +466,7 @@ function setView(view) {
   updateStats();
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const viewButton = event.target.closest("[data-view]");
   if (viewButton) {
     setView(viewButton.dataset.view);
@@ -465,16 +476,26 @@ document.addEventListener("click", (event) => {
   const certificateButton = event.target.closest("[data-certificate]");
   if (certificateButton) {
     downloadCertificate(certificateButton.dataset.certificate);
-    showToast("Dokument wurde vorbereitet.");
+    showToast("Dokument wird heruntergeladen.");
   }
 });
 
-document.addEventListener("change", (event) => {
+document.addEventListener("change", async (event) => {
   const weeklyInput = event.target.closest("[data-weekly]");
   if (weeklyInput) {
     const item = weeklyPlan.find((entry) => entry.id === weeklyInput.dataset.weekly);
     item.done = weeklyInput.checked;
-    setView(state.view);
+    try {
+      await api(`/api/weekly/${encodeURIComponent(item.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ done: item.done }),
+      });
+      setView(state.view);
+    } catch (error) {
+      item.done = !item.done;
+      setView(state.view);
+      showToast(error.message);
+    }
     return;
   }
 
@@ -482,7 +503,17 @@ document.addEventListener("change", (event) => {
   if (unitInput) {
     const item = courseUnits.find((entry) => entry.id === unitInput.dataset.unit);
     item.done = unitInput.checked;
-    setView(state.view);
+    try {
+      await api(`/api/units/${encodeURIComponent(item.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ done: item.done }),
+      });
+      setView(state.view);
+    } catch (error) {
+      item.done = !item.done;
+      setView(state.view);
+      showToast(error.message);
+    }
     return;
   }
 
@@ -491,28 +522,54 @@ document.addEventListener("change", (event) => {
   }
 });
 
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   if (event.target.id === "path-form") {
     event.preventDefault();
     const form = new FormData(event.target);
     const goal = form.get("goal");
     const age = form.get("age");
-    state.pathResult = `${goal} · Einstieg mit ${age} Jahren, kurzen Einheiten und Rückmeldung durch Jan nach Woche 1.`;
-    document.querySelector("#path-result").innerHTML = `<strong>Empfohlener Startpfad</strong>${escapeHtml(state.pathResult)}`;
-    showToast("Startpfad aktualisiert.");
+    try {
+      const data = await api("/api/path", {
+        method: "POST",
+        body: JSON.stringify({ goal, age }),
+      });
+      state.pathResult = data.pathResult;
+      document.querySelector("#path-result").innerHTML = `<strong>Empfohlener Startpfad</strong>${escapeHtml(state.pathResult)}`;
+      showToast("Startpfad aktualisiert.");
+    } catch (error) {
+      showToast(error.message);
+    }
   }
 
   if (event.target.id === "coach-form") {
     event.preventDefault();
     const form = new FormData(event.target);
-    messages.push({ author: "Sie", text: escapeHtml(form.get("message")) });
-    setView("coach");
-    showToast("Nachricht gesendet.");
+    try {
+      const data = await api("/api/messages", {
+        method: "POST",
+        body: JSON.stringify({ message: form.get("message") }),
+      });
+      messages.splice(0, messages.length, ...data.messages);
+      setView("coach");
+      showToast("Nachricht gesendet.");
+    } catch (error) {
+      showToast(error.message);
+    }
   }
 });
 
-document.querySelector("#reminder-button").addEventListener("click", () => {
-  showToast("Erinnerung für Mittwoch 18:00 Uhr ist aktiv.");
+document.querySelector("#reminder-button").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/reminders", { method: "POST" });
+    showToast(data.message);
+  } catch (error) {
+    showToast(error.message);
+  }
 });
 
-setView("dashboard");
+async function init() {
+  await loadDemoState();
+  setView("dashboard");
+}
+
+init();
