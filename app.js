@@ -204,9 +204,7 @@ function renderDashboard() {
             <div class="metric"><strong>1</strong><p class="metric-label">Antwort vom Kursteam</p></div>
           </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <img src="assets/movement-path.svg" alt="" />
-        </div>
+        <img class="hero-photo" src="assets/jan-vosseler.jpg" alt="Jan Vosseler" />
       </section>
 
       <section class="panel">

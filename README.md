@@ -13,8 +13,7 @@ Statische erste Version für eine deutsche Präventionsplattform für Menschen a
 
 ## Bildwelt
 
-Die Startansicht nutzt eine eigene SVG-Illustration im Repository (`assets/movement-path.svg`).
-Damit bleibt die erste Version unabhängig von externen Bildlizenzen und Fotoassets.
+Die Startansicht nutzt das Foto von Jan als persönliches Vertrauenselement.
 
 ## Lokale Vorschau
 

@@ -354,20 +354,11 @@ h3 {
   border-left: 6px solid var(--green);
 }
 
-.hero-visual {
-  display: grid;
-  min-height: 240px;
-  place-items: center;
-  border: 1px solid #d8e5dc;
-  border-radius: 8px;
-  background: #f3f7f3;
-}
-
-.hero-visual img {
+.hero-photo {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 8px;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .lead {
@@ -664,11 +655,7 @@ textarea {
     padding: 8px;
   }
 
-  .hero-visual {
-    min-height: 190px;
-  }
-
-  .hero-visual img {
+  .hero-photo {
     max-width: 220px;
   }
 
